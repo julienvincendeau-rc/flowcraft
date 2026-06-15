@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { APP_NAME } from "@/lib/constants";
 import {
     Home,
     Workflow,
@@ -34,14 +35,15 @@ export function Sidebar() {
             <div className="flex h-16 items-center px-6">
                 <Link href="/" className="flex items-center gap-2">
                     <Image
-                        src="/flowcraft_logo.png"
-                        alt="FlowCraft"
-                        width={32}
+                        src="/logo-icon.webp"
+                        alt={APP_NAME}
+                        width={44}
                         height={32}
                         className="rounded-lg"
+                        unoptimized
                     />
                     <span className="text-foreground text-lg font-semibold tracking-tight">
-                        FlowCraft
+                        {APP_NAME}
                     </span>
                 </Link>
             </div>

@@ -1,5 +1,6 @@
 import type React from "react";
 import type { Metadata } from "next";
+import { APP_NAME } from "@/lib/constants";
 import { GeistSans } from "geist/font/sans";
 import { Suspense } from "react";
 
@@ -10,7 +11,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 
 export const metadata: Metadata = {
-    title: "FlowCraft",
+    title: APP_NAME,
     description:
         "A visual workflow builder for AI-powered content generation using Google's AI models",
     icons: { icon: "/favicon.ico" },

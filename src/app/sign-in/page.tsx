@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { signIn } from "@/auth";
 import { Button } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/constants";
 
 export default function SignInPage() {
     return (
@@ -9,14 +10,15 @@ export default function SignInPage() {
                 {/* Wordmark */}
                 <div className="flex items-center gap-2.5">
                     <Image
-                        src="/flowcraft_logo.png"
-                        alt="FlowCraft"
-                        width={32}
+                        src="/logo-icon.webp"
+                        alt={APP_NAME}
+                        width={44}
                         height={32}
                         className="rounded-lg"
+                        unoptimized
                     />
                     <span className="text-foreground text-xl font-semibold tracking-tight">
-                        FlowCraft
+                        {APP_NAME}
                     </span>
                 </div>
 

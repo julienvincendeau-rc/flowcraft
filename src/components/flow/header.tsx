@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { APP_NAME } from "@/lib/constants";
 import {
     Download,
     Upload,
@@ -151,7 +152,7 @@ export function Header() {
                         </div>
                     ) : (
                         <h1 className="text-foreground text-lg font-semibold">
-                            FlowCraft
+                            {APP_NAME}
                         </h1>
                     )}
                 </div>

@@ -2,6 +2,9 @@
  * Application-wide constants
  */
 
+/** User-facing application name (browser title + brand wordmark). */
+export const APP_NAME = "RC Media Studio";
+
 export const MODELS = {
     TEXT: {
         GEMINI_3_1_PRO_PREVIEW: "gemini-3.1-pro-preview",
