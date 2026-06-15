@@ -6,7 +6,7 @@ RUN apk add --update libc6-compat ffmpeg
 
 WORKDIR /app
 
-COPY package.json bun.lockb ./
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 
