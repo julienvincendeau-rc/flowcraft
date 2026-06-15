@@ -58,6 +58,9 @@ export async function executeVideoNode(
             model: node.data.model,
             generateAudio: node.data.generateAudio,
             resolution: node.data.resolution,
+            ...(context?.activeStyleContent
+                ? { styleInstruction: context.activeStyleContent }
+                : {}),
         },
         context,
     );

@@ -51,6 +51,8 @@ export interface GraphSlice {
     sharedWith: SharedWith[];
     isTemplate: boolean;
     ownerId: string | null;
+    /** Style applied to this flow's image/video nodes (template or user style id). */
+    activeStyleId: string | null;
 
     // --- React Flow integration handlers ---
     onNodesChange: (changes: NodeChange[]) => void;
@@ -64,6 +66,7 @@ export interface GraphSlice {
     setFlowName: (name: string) => void;
     setEntityType: (type: EntityType) => void;
     setSharing: (data: SharingData) => void;
+    setActiveStyleId: (id: string | null) => void;
 
     // --- Node mutations ---
     updateNodeData: (nodeId: string, data: Partial<NodeData>) => void;
@@ -89,6 +92,7 @@ export interface GraphSlice {
             sharedWith?: SharedWith[];
             isTemplate?: boolean;
             ownerId?: string;
+            activeStyleId?: string | null;
         },
         remoteUpdatedAt?: string,
     ) => void;

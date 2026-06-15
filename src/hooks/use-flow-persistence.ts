@@ -84,8 +84,14 @@ export function useFlowPersistence() {
 
     const saveFlow = useCallback(
         async (thumbnail?: string) => {
-            const { flowId, flowName, nodes, edges, entityType } =
-                useFlowStore.getState();
+            const {
+                flowId,
+                flowName,
+                nodes,
+                edges,
+                entityType,
+                activeStyleId,
+            } = useFlowStore.getState();
             if (!flowId || !isEditable) return;
 
             const thumbnailToUse = thumbnail || getThumbnailFromNodes(nodes);
@@ -122,6 +128,8 @@ export function useFlowPersistence() {
                         name: flowName,
                         nodes: cleanedNodes,
                         edges,
+                        // Styles only apply to flows, not custom nodes.
+                        ...(entityType === "flow" ? { activeStyleId } : {}),
                         ...(thumbnailToUse !== undefined && {
                             thumbnail: thumbnailToUse,
                         }),

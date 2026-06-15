@@ -63,6 +63,9 @@ export async function executeImageNode(
                 groundingGoogleSearch: node.data.groundingGoogleSearch,
                 groundingImageSearch: node.data.groundingImageSearch,
                 thinkingLevel: node.data.thinkingLevel,
+                ...(context?.activeStyleContent
+                    ? { systemInstruction: context.activeStyleContent }
+                    : {}),
             }),
         });
 

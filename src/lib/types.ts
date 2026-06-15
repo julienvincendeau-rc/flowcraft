@@ -88,6 +88,12 @@ export interface ExecutionContext {
     userId?: string;
     flowId?: string;
     flowName?: string;
+    /**
+     * Resolved style content applied to media nodes: as `systemInstruction`
+     * for image nodes, and as `styleInstruction` (prepended to the prompt)
+     * for video nodes.
+     */
+    activeStyleContent?: string;
 }
 
 export type NodeExecutor<T extends NodeData = NodeData, I = NodeInputs> = (

@@ -3,14 +3,17 @@
 import { useCallback } from "react";
 import { useFlowStore } from "@/lib/store/use-flow-store";
 import { WorkflowEngine } from "@/lib/workflow-engine";
+import { resolveStyleContent } from "@/lib/resolve-style";
 import logger from "@/app/logger";
 
-function buildContext() {
-    const { flowId, flowName, ownerId } = useFlowStore.getState();
+async function buildContext() {
+    const { flowId, flowName, ownerId, activeStyleId } =
+        useFlowStore.getState();
     return {
         userId: ownerId ?? undefined,
         flowId: flowId ?? undefined,
         flowName: flowName ?? undefined,
+        activeStyleContent: await resolveStyleContent(activeStyleId),
     };
 }
 
@@ -25,7 +28,7 @@ export function useFlowExecution() {
                 nodes,
                 edges,
                 updateNodeData,
-                buildContext(),
+                await buildContext(),
             );
             await engine.run();
         } catch (error) {
@@ -46,7 +49,7 @@ export function useFlowExecution() {
                 nodes,
                 edges,
                 updateNodeData,
-                buildContext(),
+                await buildContext(),
             );
             for (const node of selectedNodes) {
                 await engine.executeNode(node.id);
@@ -67,7 +70,7 @@ export function useFlowExecution() {
                     nodes,
                     edges,
                     updateNodeData,
-                    buildContext(),
+                    await buildContext(),
                 );
                 await engine.runFromNode(nodeId);
             } catch (error) {
@@ -86,7 +89,7 @@ export function useFlowExecution() {
                 nodes,
                 edges,
                 updateNodeData,
-                buildContext(),
+                await buildContext(),
             );
             await engine.executeNode(nodeId);
         } catch (error) {

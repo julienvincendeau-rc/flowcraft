@@ -34,6 +34,8 @@ export interface FlowDocument {
     sharedWith?: { email: string; role: "view" | "edit" }[];
     sharedWithEmails?: string[];
     isTemplate?: boolean;
+    /** Active style template/user-style applied to this flow's media nodes. */
+    activeStyleId?: string | null;
 }
 
 export interface CustomNodePort {

@@ -58,6 +58,7 @@ export const useFlowStore = create<import("./types").FlowState>()(
                     sharedWith: state.sharedWith,
                     isTemplate: state.isTemplate,
                     ownerId: state.ownerId,
+                    activeStyleId: state.activeStyleId,
                 };
             },
         },

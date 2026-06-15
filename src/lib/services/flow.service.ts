@@ -31,6 +31,7 @@ export class FlowService {
             sharedWith: data?.sharedWith as FlowDocument["sharedWith"],
             sharedWithEmails: data?.sharedWithEmails as string[] | undefined,
             isTemplate: data?.isTemplate as boolean | undefined,
+            activeStyleId: data?.activeStyleId as string | null | undefined,
             createdAt: formatFirestoreTimestamp(data?.createdAt),
             updatedAt: formatFirestoreTimestamp(data?.updatedAt),
         };

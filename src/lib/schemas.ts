@@ -275,6 +275,7 @@ export const GenerateImageSchema = z
         ),
         groundingGoogleSearch: z.boolean().optional().default(false),
         groundingImageSearch: z.boolean().optional().default(false),
+        systemInstruction: z.string().optional(),
         thinkingLevel: z.string().optional(),
     })
     .superRefine((data, ctx) => {
@@ -353,6 +354,7 @@ export const GenerateVideoSchema = z.object({
     ),
     generateAudio: z.boolean().optional().default(true),
     resolution: z.enum(["720p", "1080p", "4K"]).optional().default("720p"),
+    styleInstruction: z.string().optional(),
 });
 
 export const ResizeImageSchema = z.object({
@@ -390,6 +392,7 @@ export const FlowUpdateSchema = z.object({
             }),
         )
         .optional(),
+    activeStyleId: z.string().nullable().optional(),
 });
 
 export const FlowShareSchema = z.object({
