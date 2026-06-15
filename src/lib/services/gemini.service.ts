@@ -366,8 +366,12 @@ export class GeminiService {
                     thinkingLevel: ThinkingLevel[levelKey] ?? thinkingLevel,
                 };
             } else {
+                // Default to HIGH for image quality (preferred), capped to what
+                // the model supports.
                 generateContentConfig.thinkingConfig = {
-                    thinkingLevel: ThinkingLevel.LOW,
+                    thinkingLevel: supportedLevels.includes("HIGH")
+                        ? ThinkingLevel.HIGH
+                        : ThinkingLevel.LOW,
                 };
             }
         }

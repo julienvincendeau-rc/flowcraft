@@ -211,6 +211,29 @@ describe("GeminiService", () => {
             ).rejects.toThrow();
         });
 
+        it("defaults to HIGH thinking on the default image model", async () => {
+            mockAi.models.generateContent.mockResolvedValue({
+                candidates: [
+                    {
+                        content: {
+                            parts: [
+                                {
+                                    inlineData: {
+                                        data: "b64",
+                                        mimeType: "image/png",
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                ],
+            });
+            await geminiService.generateImage({ prompt: "dog" });
+            const config = mockAi.models.generateContent.mock.lastCall![0]
+                .config as { thinkingConfig?: { thinkingLevel?: string } };
+            expect(config.thinkingConfig?.thinkingLevel).toBe("HIGH");
+        });
+
         it("should throw if no inline image data", async () => {
             mockAi.models.generateContent.mockResolvedValue({
                 candidates: [
