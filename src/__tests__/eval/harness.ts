@@ -182,6 +182,15 @@ export const criteria = {
             events.some((e) => e.type === "text_nodes") ? 1 : 0,
     }),
 
+    /** At least one image step's prompt must match the pattern. */
+    promptMatches: (pattern: RegExp, label?: string): Criterion => ({
+        name: `prompt_matches_${label ?? pattern.source.slice(0, 24)}`,
+        score: (steps) =>
+            steps.some((s) => s.type === "image" && pattern.test(s.prompt))
+                ? 1
+                : 0,
+    }),
+
     /** plan_text_nodes must be emitted before any plan event. */
     textNodesBeforeProduction: (): Criterion => ({
         name: "text_nodes_before_production",
