@@ -82,6 +82,18 @@ resource "google_cloud_run_v2_service" "default" {
           }
         }
       }
+      # Auth.js v5 reads AUTH_URL (not NEXT_AUTH_URL) to build callback/redirect
+      # URLs; without it the app falls back to the container's internal bind
+      # address (0.0.0.0:8080) and OAuth fails with error=Configuration.
+      env {
+        name = "AUTH_URL"
+        value_source {
+          secret_key_ref {
+            secret  = google_secret_manager_secret.next_auth_url.secret_id
+            version = "latest"
+          }
+        }
+      }
     }
   }
 
