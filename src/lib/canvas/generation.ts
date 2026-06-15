@@ -3,9 +3,43 @@ import { geminiService } from "@/lib/services/gemini.service";
 import { storageService } from "@/lib/services/storage.service";
 import { concatService } from "@/lib/services/concat.service";
 import { libraryService } from "@/lib/services/library.service";
+import { glasswareRef } from "@/lib/glassware";
 import logger from "@/app/logger";
 import { topoSort } from "./adk/topology";
 import type { AgentPlan, GenerationStep, NodePayload, PlanEdge } from "./types";
+
+interface ReferenceImage {
+    url: string;
+    type: string;
+}
+
+/**
+ * The glassware reference photo for a step, as a generation reference image.
+ * "Show, don't tell": the photo anchors the glass shape far better than prose.
+ * Returns undefined (→ text-only fallback) when the bucket isn't configured or
+ * the key is unknown.
+ */
+function glasswareRefImage(
+    key: string | undefined,
+): ReferenceImage | undefined {
+    const ref = glasswareRef(key);
+    if (key && !ref) {
+        logger.warn(
+            `[CanvasGeneration] glasswareKey "${key}" unresolved (GLASSWARE_REF_PREFIX unset or unknown key); generating from text only`,
+        );
+    }
+    return ref ? { url: ref.uri, type: ref.mimeType } : undefined;
+}
+
+/** Drop duplicate reference images by URL, preserving order. */
+function dedupeByUrl(images: ReferenceImage[]): ReferenceImage[] {
+    const seen = new Set<string>();
+    return images.filter((img) => {
+        if (seen.has(img.url)) return false;
+        seen.add(img.url);
+        return true;
+    });
+}
 
 export type StepEvent =
     | { type: "step_start"; stepId: string }
@@ -92,14 +126,44 @@ async function executeImageStep(
 ): Promise<NodePayload> {
     const { referenceUrls } = resolveReferences(step, ctx);
 
-    const { data, mimeType } = await geminiService.generateImage({
-        prompt: step.prompt,
-        images: referenceUrls.map((url) => ({ url, type: "image/png" })),
-        aspectRatio: step.aspectRatio,
-        imageSize: step.imageSize,
-        model: step.model,
-        systemInstruction: styleContent,
-    });
+    // "Show, don't tell": the glassware photo goes first (becomes @Image1 for the
+    // PromptEngineer's LOCK directive). Dedupe so a node referenced by multiple
+    // edges (e.g. subject_ref + depends_on) isn't sent to the model twice.
+    const glassware = glasswareRefImage(step.glasswareKey);
+    const canvasImages = referenceUrls.map((url) => ({
+        url,
+        type: "image/png",
+    }));
+    const referenceImages = dedupeByUrl([
+        ...(glassware ? [glassware] : []),
+        ...canvasImages,
+    ]);
+
+    const generate = (images: ReferenceImage[]) =>
+        geminiService.generateImage({
+            prompt: step.prompt,
+            images,
+            aspectRatio: step.aspectRatio,
+            imageSize: step.imageSize,
+            model: step.model,
+            systemInstruction: styleContent,
+        });
+
+    // The glassware URI is constructed optimistically from the catalog, so a
+    // missing/misnamed bucket object would otherwise hard-fail the whole image.
+    // On failure, retry once without it (text-only) rather than losing the node.
+    let result: { data: string; mimeType: string };
+    try {
+        result = await generate(referenceImages);
+    } catch (err) {
+        if (!glassware) throw err;
+        logger.warn(
+            `[CanvasGeneration] generation failed with glassware ref "${glassware.url}"; retrying text-only`,
+            err,
+        );
+        result = await generate(dedupeByUrl(canvasImages));
+    }
+    const { data, mimeType } = result;
 
     const extension = mimeType.split("/")[1] || "png";
     const sanitizedLabel = (step.label || "image")

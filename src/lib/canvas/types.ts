@@ -110,6 +110,11 @@ export interface GenerationStep {
     lastFrameNodeId?: string;
     /** Step IDs within this plan whose output to use as references */
     dependsOn?: string[];
+    /**
+     * Glassware catalog key (see src/lib/glassware.ts). Resolved to a library
+     * reference photo and injected as a reference image at execution time.
+     */
+    glasswareKey?: string;
 }
 
 export interface AgentPlan {
@@ -264,6 +269,13 @@ export interface PlanNode {
     duration?: number;
     generateAudio?: boolean;
     skill?: string;
+    /**
+     * Glassware catalog key (see src/lib/glassware.ts). When set on an image
+     * node, the matching reference photo from the asset library is injected as
+     * a reference image at execution time — the "show, don't tell" path for
+     * the cocktail-shot pattern.
+     */
+    glasswareKey?: string;
 }
 
 export interface PlanEdge {

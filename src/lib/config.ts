@@ -6,6 +6,14 @@ const envSchema = z.object({
     GCS_STORAGE_URI: z
         .string()
         .startsWith("gs://", "GCS_STORAGE_URI must start with gs://"),
+    // gs:// prefix of the shared bucket of glassware reference photos
+    // (e.g. gs://<bucket>/glasses). The cocktail-shot pattern resolves
+    // glasswareKey → "<prefix>/<file>". When unset, glassware falls back to a
+    // text-only description.
+    GLASSWARE_REF_PREFIX: z
+        .string()
+        .startsWith("gs://", "GLASSWARE_REF_PREFIX must start with gs://")
+        .optional(),
     FIRESTORE_DATABASE_ID: z.string().optional(),
     AUTH_GOOGLE_ID: z.string().min(1, "AUTH_GOOGLE_ID is required"),
     AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is required"),
@@ -17,6 +25,7 @@ const _env = envSchema.safeParse({
     PROJECT_ID: process.env.PROJECT_ID,
     LOCATION: process.env.LOCATION,
     GCS_STORAGE_URI: process.env.GCS_STORAGE_URI,
+    GLASSWARE_REF_PREFIX: process.env.GLASSWARE_REF_PREFIX,
     FIRESTORE_DATABASE_ID: process.env.FIRESTORE_DATABASE_ID,
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,

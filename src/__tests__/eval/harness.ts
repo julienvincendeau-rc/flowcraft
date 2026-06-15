@@ -191,6 +191,20 @@ export const criteria = {
                 : 0,
     }),
 
+    /** At least one image step must set a glasswareKey (optionally one of `allowed`). */
+    glasswareKeySet: (allowed?: string[]): Criterion => ({
+        name: allowed ? `glassware_key_${allowed.join("|")}` : "glassware_key",
+        score: (steps) =>
+            steps.some(
+                (s) =>
+                    s.type === "image" &&
+                    !!s.glasswareKey &&
+                    (!allowed || allowed.includes(s.glasswareKey)),
+            )
+                ? 1
+                : 0,
+    }),
+
     /** plan_text_nodes must be emitted before any plan event. */
     textNodesBeforeProduction: (): Criterion => ({
         name: "text_nodes_before_production",

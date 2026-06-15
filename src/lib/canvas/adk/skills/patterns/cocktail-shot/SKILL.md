@@ -25,7 +25,7 @@ Do **not** use this pattern for food photography without a drink, or for bottle-
 
 For every cocktail node, resolve these six elements. If the user's request leaves one genuinely ambiguous, pick the classic serve below and add a note in `clarifications[]` — still emit a best-effort plan.
 
-1. **Glass** — pick one catalog key from the glassware catalog below. Never invent a glass.
+1. **Glass** — pick one catalog key from the glassware catalog below and put it in the node's `glasswareKey` field. Never invent a glass.
 2. **Liquid** — exact color and clarity from the serves table (or derive from the recipe), fill level, foam or head if any.
 3. **Ice** — none (straight up), large clear cube, standard cubes, or crushed.
 4. **Rim** — none, salt crust, sugar crust; full or half-rim; always on the outside edge only.
@@ -51,7 +51,7 @@ For every cocktail node, resolve these six elements. If the user's request leave
 
 ## Glassware catalog
 
-Reference photos of each glass exist in the asset library (tagged `glassware` + the key below). The PromptEngineer holds the full morphology of each glass; in promptIntent, name the glass by **key** and summary.
+A reference photo of each glass is injected automatically when you set the node's `glasswareKey` (resolved from the shared reference bucket). The PromptEngineer also holds the full morphology of each glass as a text fallback.
 
 | Key                      | Name                             | Family   | Capacity | Use for                                   |
 | ------------------------ | -------------------------------- | -------- | -------- | ----------------------------------------- |
@@ -74,40 +74,40 @@ Reference photos of each glass exist in the asset library (tagged `glassware` + 
 
 ## Workflow steps
 
-Step 0 — check the canvas for a glassware reference:
-
-- If a canvas image node shows the chosen glass (a glassware reference photo), use `i2i` and wire it into the cocktail node via `subject_ref`. The glass reference anchors SHAPE and PROPORTIONS only — lighting, backdrop, and shadows always come from the active style, recalculated, never copied from the reference.
-- If no glassware node is on the canvas, use `t2i` — the PromptEngineer injects the exact glass morphology from the catalog key. In that case, mention in `clarifications[]` that the user can drag the glass reference photo from the asset library (tag `glassware`) onto the canvas for an even tighter shape match.
-
-Step 1 — required, the cocktail node:
+Step 1 — required, the cocktail node. Always set `glasswareKey` to the chosen catalog key:
 
 ```
-operation: t2i | i2i
-promptIntent: "[Cocktail name] served in [glass key + one-line shape summary],
-  [liquid color and clarity], [ice], [rim treatment], [garnish + citrus cut],
-  [backdrop color if user-specified]. Glass shape and proportions must match
-  the reference exactly (i2i only)."
+operation: t2i
+glasswareKey: "<catalog key>"   ← REQUIRED. The matching reference photo is
+  injected automatically as the first reference image (the "show, don't tell"
+  path). No canvas node or edge is needed — do NOT describe the glass shape in
+  prose; the key handles it.
+promptIntent: "[Cocktail name], [liquid color and clarity], [ice], [rim
+  treatment], [garnish + citrus cut], [backdrop color if user-specified].
+  Serve it in the referenced glass."
 imageSize: "4K" for hero/final packshots (the upscale operation is NOT
   supported by the execution engine — request resolution via imageSize instead)
-edges (i2i): subject_ref from the glassware reference node
 ```
+
+If the chosen glass is already a node on the canvas (the user placed it), you may instead wire it via a `subject_ref` edge — but `glasswareKey` is the default and needs nothing on the canvas.
 
 Step 2 — variation of an existing cocktail image (when the trigger is a variation request):
 
 ```
 operation: i2i
 promptIntent: CHANGES mode — "Change ONLY [the backdrop color to X | the garnish
-  to Y | the glass to catalog key Z]. Preserve everything else: drink, lighting,
-  composition, shadows."
-edges: subject_ref from the existing cocktail image node; ALSO wire the glassware
-  reference via subject_ref when the variation changes the glass.
+  to Y]. Preserve everything else: drink, glass, lighting, composition, shadows."
+edges: a SINGLE subject_ref edge from the existing cocktail image node — do NOT
+  also add a depends_on edge to the same node.
+glasswareKey: set ONLY when the variation swaps the glass (injects the new glass
+  reference); omit it to keep the glass identical.
 ```
 
 For multi-cocktail requests (e.g. "the three classic serves"), emit one independent node per cocktail — they parallelize.
 
 ## Common failures
 
-- **Wrong glass shape**: prompts that only name the glass type drift ("coupe" becomes a martini V). Always anchor with the catalog key and shape summary, or wire the reference photo via `subject_ref`.
+- **Wrong glass shape**: never describe the glass in prose hoping it matches — always set `glasswareKey`, which injects the real reference photo. Prose-only glasses drift ("coupe" becomes a martini V).
 - **Capacity mismatch**: a Margarita in a shot glass, a 45 cl fill in a Nick & Nora. Match liquid volume to the glass capacity.
 - **Rim errors**: salt/sugar rendered inside the glass, or as an uneven clumpy crust. Specify "even crust on the outside edge of the rim only".
 - **Garnish physics**: floating garnish, oversized fruit, two garnishes when one was asked. The garnish must rest on the rim or in the liquid with correct contact.

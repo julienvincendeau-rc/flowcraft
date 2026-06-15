@@ -230,8 +230,15 @@ export function mapPlanNodesToSteps(
             ...(type === "video"
                 ? { generateAudio: node.generateAudio ?? false }
                 : {}),
-            ...(refs && refs.length > 0 ? { referenceNodeIds: refs } : {}),
-            ...(deps && deps.length > 0 ? { dependsOn: deps } : {}),
+            ...(refs && refs.length > 0
+                ? { referenceNodeIds: [...new Set(refs)] }
+                : {}),
+            ...(deps && deps.length > 0
+                ? { dependsOn: [...new Set(deps)] }
+                : {}),
+            ...(type === "image" && node.glasswareKey
+                ? { glasswareKey: node.glasswareKey }
+                : {}),
         };
 
         if (type === "concat") {

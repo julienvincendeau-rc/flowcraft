@@ -3,6 +3,7 @@ import path from "path";
 import logger from "@/app/logger";
 import { MODELS } from "@/lib/constants";
 import { geminiService } from "@/lib/services/gemini.service";
+import { GLASSWARE, glasswareRef } from "@/lib/glassware";
 import type { GenerationStep } from "../types";
 import type { CanvasNode } from "../types";
 
@@ -79,17 +80,44 @@ export class PromptEngineer {
             .map((id) => canvasNodes.find((n) => n.id === id))
             .filter(Boolean) as CanvasNode[];
 
-        if (refs.length > 0) {
-            lines.push("CANVAS REFERENCES:");
-            for (const node of refs) {
-                const prompt =
-                    "prompt" in node.data
-                        ? (node.data.prompt as string)
-                        : undefined;
-                lines.push(
-                    `- ${node.data.label}${prompt ? `: "${prompt}"` : ""}`,
-                );
-            }
+        // List reference images in the EXACT order the execution engine sends
+        // them (see executeImageStep): glassware photo first when resolvable,
+        // then canvas references — so the model's @ImageN anchors line up.
+        const glassName = step.glasswareKey
+            ? (GLASSWARE.find((g) => g.key === step.glasswareKey)
+                  ?.displayName ?? step.glasswareKey)
+            : undefined;
+        const glassAvailable = !!glasswareRef(step.glasswareKey);
+        const orderedRefs: string[] = [];
+        let imageIdx = 1;
+        if (glassAvailable && glassName) {
+            orderedRefs.push(
+                `@Image${imageIdx} = reference PHOTO of the "${glassName}" glass. LOCK the glass to it: keep its exact silhouette, proportions, wall thickness, and rim profile; do not alter the glass shape. Recalculate all lighting and reflections for the scene — never copy them from this photo.`,
+            );
+            imageIdx++;
+        }
+        for (const node of refs) {
+            const prompt =
+                "prompt" in node.data
+                    ? (node.data.prompt as string)
+                    : undefined;
+            orderedRefs.push(
+                `@Image${imageIdx} = ${node.data.label}${prompt ? `: "${prompt}"` : ""}`,
+            );
+            imageIdx++;
+        }
+        if (orderedRefs.length > 0) {
+            lines.push(
+                "REFERENCE IMAGES (provided to the image model in this exact order — anchor @ImageN references accordingly):",
+            );
+            for (const r of orderedRefs) lines.push(`- ${r}`);
+        }
+
+        // No photo will be attached — describe the glass from its morphology.
+        if (glassName && !glassAvailable) {
+            lines.push(
+                `GLASS (no reference photo available): describe the "${glassName}" glass precisely from its morphology in the skill's glassware catalog.`,
+            );
         }
 
         if (step.dependsOn && step.dependsOn.length > 0) {

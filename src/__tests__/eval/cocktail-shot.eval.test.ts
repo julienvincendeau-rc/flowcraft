@@ -10,8 +10,8 @@
  *
  * Requires Google ADC credentials and PROJECT_ID / LOCATION env vars.
  * The glass-reference case additionally requires GLASSWARE_COUPETTE_URI
- * (a gs:// URI of the coupette reference photo, created by
- * scripts/ingest-glassware.ts) and is skipped without it.
+ * (a gs:// URI of the coupette reference photo, e.g. from the
+ * GLASSWARE_REF_PREFIX bucket) and is skipped without it.
  */
 
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
@@ -82,7 +82,7 @@ const evalCases: EvalCase[] = [
             criteria.noErrors(),
             criteria.hasPlan(),
             criteria.minStepsOfType("image", 1),
-            criteria.promptMatches(/coupette|margarita-coupe/i, "glass_key"),
+            criteria.glasswareKeySet(["coupette", "margarita-coupe"]),
             criteria.promptMatches(/salt/i, "salt_rim"),
             criteria.promptMatches(/lime/i, "lime_citrus"),
             criteria.noSuggestedActions(),

@@ -39,7 +39,7 @@ Add these to the FORBIDDEN section of every cocktail prompt (on top of the stand
 
 ---
 
-## Glassware catalog (reference photos tagged `glassware` in the asset library)
+## Glassware catalog (reference photos in the shared glassware bucket)
 
 When no reference image is wired, paste the matching morphology below into SUBJECT verbatim and adapt fill/ice/garnish around it.
 

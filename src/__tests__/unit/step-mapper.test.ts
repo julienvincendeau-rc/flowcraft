@@ -476,4 +476,44 @@ describe("mapPlanNodesToSteps", () => {
         expect(steps).toHaveLength(2);
         expect(steps.map((s) => s.type)).toEqual(["image", "concat"]);
     });
+
+    it("carries glasswareKey through to an image step", () => {
+        const steps = mapPlanNodesToSteps(
+            [baseNode({ glasswareKey: "coupette" })],
+            [],
+            [],
+            [],
+        );
+        expect(steps[0].glasswareKey).toBe("coupette");
+    });
+
+    it("drops glasswareKey on non-image (video) steps", () => {
+        const steps = mapPlanNodesToSteps(
+            [baseNode({ operation: "t2v", glasswareKey: "coupette" })],
+            [],
+            [],
+            [],
+        );
+        expect(steps[0].type).toBe("video");
+        expect(steps[0].glasswareKey).toBeUndefined();
+    });
+
+    it("omits glasswareKey when the node has none", () => {
+        const steps = mapPlanNodesToSteps([baseNode()], [], [], []);
+        expect(steps[0].glasswareKey).toBeUndefined();
+    });
+
+    it("dedupes a canvas node wired via both subject_ref and depends_on", () => {
+        const steps = mapPlanNodesToSteps(
+            [baseNode({ id: "n1", operation: "i2i" })],
+            [
+                { from: "canvas-1", to: "n1", role: "subject_ref" },
+                { from: "canvas-1", to: "n1", role: "depends_on" },
+            ],
+            ["canvas-1"],
+            [],
+        );
+        expect(steps[0].referenceNodeIds).toEqual(["canvas-1"]);
+        expect(steps[0].dependsOn).toBeUndefined();
+    });
 });

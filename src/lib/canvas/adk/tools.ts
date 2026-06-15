@@ -6,6 +6,7 @@ import {
     IMAGE_SIZES,
     VIDEO_RESOLUTIONS,
 } from "@/lib/constants";
+import { GLASSWARE_KEYS } from "@/lib/glassware";
 import { MEDIA_OPERATIONS, EDGE_ROLES } from "../types";
 import logger from "@/app/logger";
 
@@ -128,6 +129,12 @@ const planNodeSchema = z.object({
         .describe("Video duration in seconds. MUST be exactly 4, 6, or 8."),
     generateAudio: z.boolean().optional(),
     skill: z.string().optional(),
+    glasswareKey: z
+        .enum(GLASSWARE_KEYS)
+        .optional()
+        .describe(
+            "For cocktail/beverage image nodes only: the glassware catalog key. The matching reference photo is injected automatically as a reference image — set this instead of describing the glass in prose.",
+        ),
 });
 
 const planEdgeSchema = z.object({
