@@ -41,7 +41,12 @@ vi.mock("@google/genai", () => {
         VideoGenerationReferenceType: {
             ASSET: "ASSET",
         },
-        ThinkingLevel: { LOW: "LOW" },
+        ThinkingLevel: {
+            MINIMAL: "MINIMAL",
+            LOW: "LOW",
+            MEDIUM: "MEDIUM",
+            HIGH: "HIGH",
+        },
     };
 });
 
@@ -127,6 +132,32 @@ describe("GeminiService", () => {
                     }),
                 }),
             );
+        });
+
+        it("sends a supported thinkingLevel in the config", async () => {
+            mockAi.models.generateContent.mockResolvedValue({
+                candidates: [{ content: { parts: [{ text: "x" }] } }],
+            });
+            await geminiService.generateText({
+                prompts: ["p"],
+                thinkingLevel: "MINIMAL",
+            });
+            const config = mockAi.models.generateContent.mock.lastCall![0]
+                .config as { thinkingConfig?: unknown };
+            expect(config.thinkingConfig).toEqual({ thinkingLevel: "MINIMAL" });
+        });
+
+        it("drops an unsupported thinkingLevel instead of sending it raw", async () => {
+            mockAi.models.generateContent.mockResolvedValue({
+                candidates: [{ content: { parts: [{ text: "x" }] } }],
+            });
+            await geminiService.generateText({
+                prompts: ["p"],
+                thinkingLevel: "OFF",
+            });
+            const config = mockAi.models.generateContent.mock.lastCall![0]
+                .config as { thinkingConfig?: unknown };
+            expect(config.thinkingConfig).toBeUndefined();
         });
 
         it("should throw error if no candidates", async () => {

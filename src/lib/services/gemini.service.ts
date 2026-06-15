@@ -182,11 +182,19 @@ export class GeminiService {
         }
 
         if (thinkingLevel) {
-            const levelKey =
-                thinkingLevel.toUpperCase() as keyof typeof ThinkingLevel;
-            generationConfig.thinkingConfig = {
-                thinkingLevel: ThinkingLevel[levelKey] ?? thinkingLevel,
-            };
+            const supportedLevels = MODEL_THINKING_LEVELS[selectedModel];
+            const upper = thinkingLevel.toUpperCase();
+            const resolved = ThinkingLevel[upper as keyof typeof ThinkingLevel];
+            if (
+                resolved !== undefined &&
+                (!supportedLevels || supportedLevels.includes(upper))
+            ) {
+                generationConfig.thinkingConfig = { thinkingLevel: resolved };
+            } else {
+                logger.warn(
+                    `[GeminiService] Ignoring unsupported thinkingLevel "${thinkingLevel}" for model ${selectedModel}`,
+                );
+            }
         }
 
         if (systemInstruction) {

@@ -153,7 +153,9 @@ export class PromptEngineer {
                 model: MODELS.TEXT.GEMINI_3_5_FLASH,
                 prompts: [request],
                 systemInstruction: INSTRUCTION,
-                thinkingLevel: "OFF",
+                // Minimal thinking — prompt engineering is mechanical. ("OFF" is
+                // not a valid ThinkingLevel for Gemini 3.5; MINIMAL is the floor.)
+                thinkingLevel: "MINIMAL",
             });
             return text.trim();
         } catch (err) {
