@@ -72,6 +72,8 @@ export interface GenerateImageOptions {
     groundingGoogleSearch?: boolean;
     groundingImageSearch?: boolean;
     systemInstruction?: string;
+    /** Style direction prepended to the prompt (image models steer via prompt). */
+    styleInstruction?: string;
     thinkingLevel?: string;
 }
 
@@ -313,6 +315,7 @@ export class GeminiService {
             groundingGoogleSearch,
             groundingImageSearch,
             systemInstruction,
+            styleInstruction,
             thinkingLevel,
         } = options;
         const selectedModel = model || MODELS.IMAGE.GEMINI_3_1_FLASH_IMAGE;
@@ -339,6 +342,12 @@ export class GeminiService {
                 }
             }
             contents.push(createPartFromText(prompt ?? ""));
+        }
+
+        // Gemini image models steer style via the prompt, not systemInstruction.
+        // Prepend the active style as a leading text part (mirrors video).
+        if (styleInstruction && Array.isArray(contents)) {
+            contents.unshift(createPartFromText(styleInstruction));
         }
 
         logger.info(

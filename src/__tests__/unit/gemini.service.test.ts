@@ -211,6 +211,34 @@ describe("GeminiService", () => {
             ).rejects.toThrow();
         });
 
+        it("prepends styleInstruction to the prompt contents", async () => {
+            mockAi.models.generateContent.mockResolvedValue({
+                candidates: [
+                    {
+                        content: {
+                            parts: [
+                                {
+                                    inlineData: {
+                                        data: "b64",
+                                        mimeType: "image/png",
+                                    },
+                                },
+                            ],
+                        },
+                    },
+                ],
+            });
+            await geminiService.generateImage({
+                prompt: "a fox",
+                styleInstruction: "FLAT STYLE",
+            });
+            const contents = mockAi.models.generateContent.mock.lastCall![0]
+                .contents as { text?: string }[];
+            // Style goes first so the model reads it as leading direction.
+            expect(contents[0].text).toBe("FLAT STYLE");
+            expect(contents[contents.length - 1].text).toBe("a fox");
+        });
+
         it("defaults to HIGH thinking on the default image model", async () => {
             mockAi.models.generateContent.mockResolvedValue({
                 candidates: [

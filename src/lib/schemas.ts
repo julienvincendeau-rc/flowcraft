@@ -275,7 +275,7 @@ export const GenerateImageSchema = z
         ),
         groundingGoogleSearch: z.boolean().optional().default(false),
         groundingImageSearch: z.boolean().optional().default(false),
-        systemInstruction: z.string().optional(),
+        styleInstruction: z.string().optional(),
         thinkingLevel: z.string().optional(),
     })
     .superRefine((data, ctx) => {

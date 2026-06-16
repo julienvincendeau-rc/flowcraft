@@ -31,18 +31,18 @@ const videoNode = {
 } as unknown as Node<VideoData>;
 
 describe("flow style injection into media nodes", () => {
-    it("image node forwards activeStyleContent as systemInstruction", async () => {
+    it("image node forwards activeStyleContent as styleInstruction", async () => {
         const fetch = mockFetch({ imageUrl: "gs://x.png" });
         const ctx: ExecutionContext = { fetch, activeStyleContent: "STYLE" };
         await executeImageNode(imageNode, {}, ctx);
-        expect(firstBody(fetch).systemInstruction).toBe("STYLE");
+        expect(firstBody(fetch).styleInstruction).toBe("STYLE");
     });
 
-    it("image node omits systemInstruction when no style is active", async () => {
+    it("image node omits styleInstruction when no style is active", async () => {
         const fetch = mockFetch({ imageUrl: "gs://x.png" });
         const ctx: ExecutionContext = { fetch };
         await executeImageNode(imageNode, {}, ctx);
-        expect("systemInstruction" in firstBody(fetch)).toBe(false);
+        expect("styleInstruction" in firstBody(fetch)).toBe(false);
     });
 
     it("video node forwards activeStyleContent as styleInstruction", async () => {

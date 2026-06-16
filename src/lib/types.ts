@@ -89,9 +89,9 @@ export interface ExecutionContext {
     flowId?: string;
     flowName?: string;
     /**
-     * Resolved style content applied to media nodes: as `systemInstruction`
-     * for image nodes, and as `styleInstruction` (prepended to the prompt)
-     * for video nodes.
+     * Resolved style content prepended to the prompt of media nodes — sent as
+     * `styleInstruction` for both image and video generation (image models
+     * steer style via the prompt, not systemInstruction).
      */
     activeStyleContent?: string;
 }
