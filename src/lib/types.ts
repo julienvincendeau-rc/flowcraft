@@ -11,6 +11,7 @@ import {
     WorkflowOutputData as InferredWorkflowOutputData,
     CustomWorkflowData as InferredCustomWorkflowData,
     RouterData as InferredRouterData,
+    SkillData as InferredSkillData,
     NodeData as InferredNodeData,
     BaseNodeDataSchema,
 } from "./schemas";
@@ -36,7 +37,8 @@ export type NodeType =
     | "workflow-input"
     | "workflow-output"
     | "custom-workflow"
-    | "router";
+    | "router"
+    | "skill";
 
 export type ContentPart =
     | { kind: "text"; text: string }
@@ -76,6 +78,7 @@ export type WorkflowInputData = InferredWorkflowInputData;
 export type WorkflowOutputData = InferredWorkflowOutputData;
 export type CustomWorkflowData = InferredCustomWorkflowData;
 export type RouterData = InferredRouterData;
+export type SkillData = InferredSkillData;
 export type NodeData = InferredNodeData;
 
 export type BaseNodeData = z.infer<typeof BaseNodeDataSchema> & {

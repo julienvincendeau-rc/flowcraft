@@ -3,7 +3,7 @@ import { geminiService } from "@/lib/services/gemini.service";
 import { storageService } from "@/lib/services/storage.service";
 import { concatService } from "@/lib/services/concat.service";
 import { libraryService } from "@/lib/services/library.service";
-import { glasswareRef } from "@/lib/glassware";
+import { glasswareRef } from "@/lib/glassware-ref";
 import logger from "@/app/logger";
 import { topoSort } from "./adk/topology";
 import type { AgentPlan, GenerationStep, NodePayload, PlanEdge } from "./types";

@@ -202,6 +202,24 @@ export const RouterDataSchema = BaseNodeDataSchema.extend({
     valueMediaType: z.enum(["image", "video", "pdf"]).optional(),
 });
 
+const SkillReferenceSchema = z.object({ url: z.string(), type: z.string() });
+
+export const SkillDataSchema = BaseNodeDataSchema.extend({
+    type: z.literal("skill"),
+    /** Selected skill key (see src/lib/skills/flow-skills.ts). */
+    skill: z.string(),
+    /** Skill-specific: glassware catalog key for the cocktail skill. */
+    glasswareKey: z.string().optional(),
+    /** Loose intent typed on the node (overridable by the intent input edge). */
+    intent: z.string().optional(),
+    /** Output: the engineered prompt. */
+    prompt: z.string().optional(),
+    /** Output: reference images the skill resolved (e.g. the glass photo). */
+    references: z.array(SkillReferenceSchema).optional(),
+    width: z.number().optional(),
+    height: z.number().optional(),
+});
+
 export const NodeDataSchema = z.discriminatedUnion("type", [
     LLMDataSchema,
     TextDataSchema,
@@ -215,6 +233,7 @@ export const NodeDataSchema = z.discriminatedUnion("type", [
     WorkflowOutputDataSchema,
     CustomWorkflowDataSchema,
     RouterDataSchema,
+    SkillDataSchema,
 ]);
 
 export const NodeSchema = z.object({
@@ -357,6 +376,17 @@ export const GenerateVideoSchema = z.object({
     styleInstruction: z.string().optional(),
 });
 
+export const EngineerPromptSchema = z.object({
+    intent: z.string().min(1, "intent is required"),
+    skill: z.string().min(1, "skill is required"),
+    glasswareKey: z.string().optional(),
+    references: z
+        .array(z.object({ url: z.string(), type: z.string() }))
+        .optional()
+        .default([]),
+    styleInstruction: z.string().optional(),
+});
+
 export const ResizeImageSchema = z.object({
     image: z.string().min(1, "Image is required"),
     aspectRatio: AspectRatio169_916Schema,
@@ -456,4 +486,5 @@ export type WorkflowInputData = z.infer<typeof WorkflowInputDataSchema>;
 export type WorkflowOutputData = z.infer<typeof WorkflowOutputDataSchema>;
 export type CustomWorkflowData = z.infer<typeof CustomWorkflowDataSchema>;
 export type RouterData = z.infer<typeof RouterDataSchema>;
+export type SkillData = z.infer<typeof SkillDataSchema>;
 export type NodeData = z.infer<typeof NodeDataSchema>;

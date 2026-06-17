@@ -5,6 +5,7 @@ import {
     NodeData,
     NodeInputs,
     CustomWorkflowData,
+    SkillData,
     NamedNodeInput,
 } from "./types";
 import { getNodeDefinition, ExecutionContext } from "./node-registry";
@@ -589,6 +590,31 @@ export class WorkflowEngine {
                         ? subOutput.value
                         : subOutput;
                 return unwrapped as NodeData;
+            }
+
+            // Skill node has two typed outputs — resolve the one named by the
+            // sourceHandle into a value getSourceValue understands.
+            if (sourceNode.data.type === "skill") {
+                const skillData = {
+                    ...sourceNode.data,
+                    ...result,
+                } as SkillData;
+                if (sourceHandle === "references-output") {
+                    return {
+                        type: "image",
+                        name: skillData.name,
+                        // Pass {url,type} objects through (not just urls) so the
+                        // real MIME is preserved downstream — buildFileValues
+                        // and the video node both accept object refs.
+                        images: skillData.references ?? [],
+                    } as unknown as NodeData;
+                }
+                // "prompt-output" (or default) → the engineered prompt as text
+                return {
+                    type: "text",
+                    name: skillData.name,
+                    text: skillData.prompt ?? "",
+                } as unknown as NodeData;
             }
 
             // For regular nodes, merge node data with execution result

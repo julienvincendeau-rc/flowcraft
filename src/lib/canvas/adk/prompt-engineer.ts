@@ -3,7 +3,8 @@ import path from "path";
 import logger from "@/app/logger";
 import { MODELS } from "@/lib/constants";
 import { geminiService } from "@/lib/services/gemini.service";
-import { GLASSWARE, glasswareRef } from "@/lib/glassware";
+import { GLASSWARE } from "@/lib/glassware";
+import { glasswareRef } from "@/lib/glassware-ref";
 import type { GenerationStep } from "../types";
 import type { CanvasNode } from "../types";
 
@@ -12,7 +13,7 @@ const SKILL_FOR_TYPE: Partial<Record<"image" | "video" | "concat", string>> = {
     video: "video-generation",
 };
 
-const INSTRUCTION = `You are a media prompt engineer. Your only job is to take a plain-language generation intent and produce a single, fully-structured generation prompt that strictly follows the skill specification provided.
+export const INSTRUCTION = `You are a media prompt engineer. Your only job is to take a plain-language generation intent and produce a single, fully-structured generation prompt that strictly follows the skill specification provided.
 
 Rules:
 - For standard images: follow the unified structure (General Description followed by Structured Features: SUBJECT, ENVIRONMENT, STYLE & MEDIUM, CHANGES, FORBIDDEN).

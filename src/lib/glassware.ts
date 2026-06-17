@@ -13,8 +13,6 @@
  * machine-readable index only.
  */
 
-import { config } from "@/lib/config";
-
 export interface GlasswareEntry {
     /** Stable catalog key — also the `glasswareKey` enum value. */
     key: string;
@@ -123,23 +121,6 @@ export function glasswareMimeFromFile(file: string): string {
     return "image/jpeg";
 }
 
-/**
- * Resolve a glasswareKey to its reference photo in the shared reference bucket
- * (GLASSWARE_REF_PREFIX). Single source of truth used by both the execution
- * engine (to attach the image) and the PromptEngineer (to know whether to emit
- * the LOCK-to-reference directive). Returns undefined when the bucket isn't
- * configured or the key is unknown — callers then fall back to a text-only
- * description.
- */
-export function glasswareRef(
-    key: string | undefined,
-): { uri: string; mimeType: string } | undefined {
-    if (!key) return undefined;
-    const prefix = config.GLASSWARE_REF_PREFIX?.replace(/\/+$/, "");
-    const entry = prefix ? glasswareByKey(key) : undefined;
-    if (!prefix || !entry) return undefined;
-    return {
-        uri: `${prefix}/${entry.file}`,
-        mimeType: glasswareMimeFromFile(entry.file),
-    };
-}
+// NOTE: glasswareRef() lives in ./glassware-ref (it reads env config, which is
+// server-only). Keep THIS module free of config/server imports so the catalog
+// stays safe to import from client components (e.g. the Skill node UI).

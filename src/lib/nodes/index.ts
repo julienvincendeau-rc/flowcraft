@@ -12,6 +12,7 @@ export { workflowInputNodeDefinition } from "./workflow-input-node";
 export { workflowOutputNodeDefinition } from "./workflow-output-node";
 export { customWorkflowNodeDefinition } from "./custom-workflow-node";
 export { routerNodeDefinition } from "./router-node";
+export { skillNodeDefinition } from "./skill-node";
 
 import { llmNodeDefinition } from "./llm-node";
 import { imageNodeDefinition } from "./image-node";
@@ -25,6 +26,7 @@ import { workflowInputNodeDefinition } from "./workflow-input-node";
 import { workflowOutputNodeDefinition } from "./workflow-output-node";
 import { customWorkflowNodeDefinition } from "./custom-workflow-node";
 import { routerNodeDefinition } from "./router-node";
+import { skillNodeDefinition } from "./skill-node";
 
 export const allNodeDefinitions: NodeDefinition<NodeData, NodeInputs>[] = [
     llmNodeDefinition,
@@ -39,4 +41,5 @@ export const allNodeDefinitions: NodeDefinition<NodeData, NodeInputs>[] = [
     workflowOutputNodeDefinition,
     customWorkflowNodeDefinition,
     routerNodeDefinition,
+    skillNodeDefinition,
 ] as NodeDefinition<NodeData, NodeInputs>[];

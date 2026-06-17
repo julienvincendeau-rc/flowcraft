@@ -10,6 +10,7 @@ import { WorkflowOutputNode } from "../nodes/workflow-output-node";
 import { CustomWorkflowNode } from "../nodes/custom-workflow-node";
 import { ListNode } from "../nodes/list-node";
 import { RouterNode } from "../nodes/router-node";
+import { SkillNode } from "../nodes/skill-node";
 import type { CustomNodePort } from "@/lib/types";
 import {
     Bot,
@@ -23,6 +24,7 @@ import {
     LogIn,
     LogOut,
     ListOrdered,
+    Wand2,
 } from "lucide-react";
 
 export interface CustomNodeItem {
@@ -45,6 +47,7 @@ export const nodeTypes = {
     "workflow-output": WorkflowOutputNode,
     "custom-workflow": CustomWorkflowNode,
     router: RouterNode,
+    skill: SkillNode,
 };
 
 export const NODE_COLORS: Record<string, string> = {
@@ -60,6 +63,7 @@ export const NODE_COLORS: Record<string, string> = {
     "workflow-output": "#fb923c", // orange-400
     "custom-workflow": "#3b82f6", // blue-500
     router: "#6b7280", // gray-500
+    skill: "#8b5cf6", // violet-500
 };
 
 export const nativeItems = [
@@ -92,6 +96,12 @@ export const nativeItems = [
         icon: Bot,
         color: "text-primary hover:bg-primary/10 hover:text-primary",
         label: "LLM",
+    },
+    {
+        type: "skill",
+        icon: Wand2,
+        color: "text-violet-500 hover:bg-violet-500/10 hover:text-violet-500",
+        label: "Skill",
     },
     {
         type: "image",
