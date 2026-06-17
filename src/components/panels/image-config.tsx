@@ -21,6 +21,7 @@ import Image from "next/image";
 import { useConnectedSourceNodes } from "@/hooks/use-connected-source-nodes";
 import { isGcsUri } from "@/lib/utils/gcs-uri";
 import { useSignedUrls } from "@/hooks/use-signed-url";
+import { StylePicker } from "../flow/style-picker";
 
 export function ImageConfig({
     data,
@@ -168,6 +169,17 @@ export function ImageConfig({
                         ))}
                     </SelectContent>
                 </Select>
+            </div>
+
+            <div className="space-y-2">
+                <Label>Style</Label>
+                <StylePicker
+                    value={data.styleId}
+                    onChange={(styleId) => updateNodeData(nodeId, { styleId })}
+                />
+                <p className="text-muted-foreground text-[10px]">
+                    Applied to this node&apos;s prompt at generation time.
+                </p>
             </div>
 
             <div className="border-border space-y-4 border-t pt-4">

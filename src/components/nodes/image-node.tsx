@@ -32,6 +32,7 @@ import { useSignedUrl } from "@/hooks/use-signed-url";
 import { useSyncedState } from "@/hooks/use-synced-state";
 import { NodeResizeHandle } from "@/components/nodes/node-resize-handle";
 import { NodeActionBar } from "@/components/nodes/node-action-bar";
+import { StylePicker } from "@/components/flow/style-picker";
 import { cn } from "@/lib/utils";
 
 export const ImageNode = memo(
@@ -385,6 +386,13 @@ export const ImageNode = memo(
                                 </SelectContent>
                             </Select>
                         )}
+                        <StylePicker
+                            compact
+                            value={data.styleId}
+                            onChange={(styleId) =>
+                                updateNodeData(id, { styleId })
+                            }
+                        />
                         <div
                             className={cn(
                                 "flex h-6 items-center gap-1 rounded-md px-1.5 transition-colors",

@@ -20,7 +20,6 @@ import { useFlowPersistence } from "@/hooks/use-flow-persistence";
 import { UserProfile } from "./user-profile";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { ShareFlowModal } from "./share-flow-modal";
-import { FlowStyleSelector } from "./flow-style-selector";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
@@ -160,7 +159,6 @@ export function Header() {
             </div>
 
             <div className="flex items-center gap-2">
-                {flowId && !isCustomNode && isEditable && <FlowStyleSelector />}
                 {flowId && !isCustomNode && isOwner && (
                     <Button
                         variant="ghost"

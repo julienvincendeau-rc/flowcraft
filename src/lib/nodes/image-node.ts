@@ -20,6 +20,7 @@ import {
     appendUnreferencedNodes,
 } from "./shared/mention-resolver";
 import { withRetry } from "../utils/retry";
+import { resolveStyleContent } from "../resolve-style";
 
 export async function executeImageNode(
     node: Node<ImageData>,
@@ -51,6 +52,11 @@ export async function executeImageNode(
         `[Executor] Generating image with ${parts.length} content parts`,
     );
 
+    const styleInstruction = await resolveStyleContent(
+        node.data.styleId,
+        fetcher,
+    );
+
     const generateFn = async () => {
         const response = await fetcher("/api/generate-image", {
             method: "POST",
@@ -63,9 +69,7 @@ export async function executeImageNode(
                 groundingGoogleSearch: node.data.groundingGoogleSearch,
                 groundingImageSearch: node.data.groundingImageSearch,
                 thinkingLevel: node.data.thinkingLevel,
-                ...(context?.activeStyleContent
-                    ? { styleInstruction: context.activeStyleContent }
-                    : {}),
+                ...(styleInstruction ? { styleInstruction } : {}),
             }),
         });
 

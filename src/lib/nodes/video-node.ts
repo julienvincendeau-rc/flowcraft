@@ -15,6 +15,7 @@ import {
 } from "./shared/node-helpers";
 import { executeNodeApiCall } from "./shared/execute-api-call";
 import { NODE_MENTION_REGEX } from "@/lib/utils/mention";
+import { resolveStyleContent } from "../resolve-style";
 
 export async function executeVideoNode(
     node: Node<VideoData>,
@@ -46,6 +47,11 @@ export async function executeVideoNode(
 
     logger.info(`[Executor] Generating video with prompt: ${finalPrompt}`);
 
+    const styleInstruction = await resolveStyleContent(
+        node.data.styleId,
+        context?.fetch ?? fetch,
+    );
+
     const data = await executeNodeApiCall<{ videoUrl: string }>(
         "/api/generate-video",
         {
@@ -58,9 +64,7 @@ export async function executeVideoNode(
             model: node.data.model,
             generateAudio: node.data.generateAudio,
             resolution: node.data.resolution,
-            ...(context?.activeStyleContent
-                ? { styleInstruction: context.activeStyleContent }
-                : {}),
+            ...(styleInstruction ? { styleInstruction } : {}),
         },
         context,
     );

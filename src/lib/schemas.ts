@@ -104,6 +104,8 @@ export const ImageDataSchema = BaseNodeDataSchema.extend({
         .array(z.object({ url: z.string(), mimeType: z.string().optional() }))
         .optional(),
     thinkingLevel: z.string().optional(),
+    /** Visual style (template or user-style id) applied to this node's prompt. */
+    styleId: z.string().nullable().optional(),
 });
 
 export const VideoDataSchema = BaseNodeDataSchema.extend({
@@ -131,6 +133,8 @@ export const VideoDataSchema = BaseNodeDataSchema.extend({
     mediaInputs: z
         .array(z.object({ url: z.string(), mimeType: z.string().optional() }))
         .optional(),
+    /** Visual style (template or user-style id) applied to this node's prompt. */
+    styleId: z.string().nullable().optional(),
 });
 
 export const FileDataSchema = BaseNodeDataSchema.extend({
@@ -422,7 +426,6 @@ export const FlowUpdateSchema = z.object({
             }),
         )
         .optional(),
-    activeStyleId: z.string().nullable().optional(),
 });
 
 export const FlowShareSchema = z.object({

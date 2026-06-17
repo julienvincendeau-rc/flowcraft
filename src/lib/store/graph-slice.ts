@@ -52,7 +52,6 @@ export const createGraphSlice: StateCreator<FlowState, [], [], GraphSlice> = (
     sharedWith: [],
     isTemplate: false,
     ownerId: null,
-    activeStyleId: null,
     lastModified: 0,
 
     setNodes: (nodes) => {
@@ -109,8 +108,6 @@ export const createGraphSlice: StateCreator<FlowState, [], [], GraphSlice> = (
     setFlowName: (flowName) => set({ flowName, lastModified: Date.now() }),
     setEntityType: (entityType) => set({ entityType }),
     setSharing: (data) => set({ ...data, lastModified: Date.now() }),
-    setActiveStyleId: (activeStyleId) =>
-        set({ activeStyleId, lastModified: Date.now() }),
 
     updateNodeData: (nodeId, data) => {
         const { nodes, nodesById, selectedNodeId } = get();
@@ -266,7 +263,6 @@ export const createGraphSlice: StateCreator<FlowState, [], [], GraphSlice> = (
             sharedWith: sharing?.sharedWith ?? [],
             isTemplate: sharing?.isTemplate ?? false,
             ownerId: sharing?.ownerId ?? null,
-            activeStyleId: sharing?.activeStyleId ?? null,
             lastModified: remoteUpdatedAt
                 ? new Date(remoteUpdatedAt).getTime()
                 : Date.now(),

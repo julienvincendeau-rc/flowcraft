@@ -3,6 +3,11 @@ import type { Node } from "@xyflow/react";
 import { executeImageNode } from "../../lib/nodes/image-node";
 import { executeVideoNode } from "../../lib/nodes/video-node";
 import type { ImageData, VideoData, ExecutionContext } from "../../lib/types";
+import { STYLE_TEMPLATES } from "../../lib/style-templates";
+
+// A built-in template resolves locally (no extra fetch), so the only call the
+// mock sees is the generation request.
+const TEMPLATE = STYLE_TEMPLATES[0];
 
 // A minimal fetch mock that returns a successful JSON response.
 function mockFetch(json: unknown) {
@@ -20,42 +25,56 @@ function firstBody(fetchMock: typeof fetch): Record<string, unknown> {
     return JSON.parse(options.body);
 }
 
-const imageNode = {
-    id: "img1",
-    data: { type: "image", name: "Image", prompt: "a cat", images: [] },
-} as unknown as Node<ImageData>;
+const imageNode = (styleId?: string | null) =>
+    ({
+        id: "img1",
+        data: {
+            type: "image",
+            name: "Image",
+            prompt: "a cat",
+            images: [],
+            styleId,
+        },
+    }) as unknown as Node<ImageData>;
 
-const videoNode = {
-    id: "vid1",
-    data: { type: "video", name: "Video", prompt: "a dog", images: [] },
-} as unknown as Node<VideoData>;
+const videoNode = (styleId?: string | null) =>
+    ({
+        id: "vid1",
+        data: {
+            type: "video",
+            name: "Video",
+            prompt: "a dog",
+            images: [],
+            styleId,
+        },
+    }) as unknown as Node<VideoData>;
 
-describe("flow style injection into media nodes", () => {
-    it("image node forwards activeStyleContent as styleInstruction", async () => {
-        const fetch = mockFetch({ imageUrl: "gs://x.png" });
-        const ctx: ExecutionContext = { fetch, activeStyleContent: "STYLE" };
-        await executeImageNode(imageNode, {}, ctx);
-        expect(firstBody(fetch).styleInstruction).toBe("STYLE");
-    });
-
-    it("image node omits styleInstruction when no style is active", async () => {
+describe("per-node style injection into media nodes", () => {
+    it("image node resolves its styleId to styleInstruction", async () => {
         const fetch = mockFetch({ imageUrl: "gs://x.png" });
         const ctx: ExecutionContext = { fetch };
-        await executeImageNode(imageNode, {}, ctx);
+        await executeImageNode(imageNode(TEMPLATE.id), {}, ctx);
+        expect(firstBody(fetch).styleInstruction).toBe(TEMPLATE.content);
+    });
+
+    it("image node omits styleInstruction when the node has no style", async () => {
+        const fetch = mockFetch({ imageUrl: "gs://x.png" });
+        const ctx: ExecutionContext = { fetch };
+        await executeImageNode(imageNode(null), {}, ctx);
         expect("styleInstruction" in firstBody(fetch)).toBe(false);
     });
 
-    it("video node forwards activeStyleContent as styleInstruction", async () => {
-        const fetch = mockFetch({ videoUrl: "gs://v.mp4" });
-        const ctx: ExecutionContext = { fetch, activeStyleContent: "STYLE" };
-        await executeVideoNode(videoNode, {}, ctx);
-        expect(firstBody(fetch).styleInstruction).toBe("STYLE");
-    });
-
-    it("video node omits styleInstruction when no style is active", async () => {
+    it("video node resolves its styleId to styleInstruction", async () => {
         const fetch = mockFetch({ videoUrl: "gs://v.mp4" });
         const ctx: ExecutionContext = { fetch };
-        await executeVideoNode(videoNode, {}, ctx);
+        await executeVideoNode(videoNode(TEMPLATE.id), {}, ctx);
+        expect(firstBody(fetch).styleInstruction).toBe(TEMPLATE.content);
+    });
+
+    it("video node omits styleInstruction when the node has no style", async () => {
+        const fetch = mockFetch({ videoUrl: "gs://v.mp4" });
+        const ctx: ExecutionContext = { fetch };
+        await executeVideoNode(videoNode(null), {}, ctx);
         expect("styleInstruction" in firstBody(fetch)).toBe(false);
     });
 });

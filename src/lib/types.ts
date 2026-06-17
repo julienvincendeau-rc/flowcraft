@@ -91,12 +91,6 @@ export interface ExecutionContext {
     userId?: string;
     flowId?: string;
     flowName?: string;
-    /**
-     * Resolved style content prepended to the prompt of media nodes — sent as
-     * `styleInstruction` for both image and video generation (image models
-     * steer style via the prompt, not systemInstruction).
-     */
-    activeStyleContent?: string;
 }
 
 export type NodeExecutor<T extends NodeData = NodeData, I = NodeInputs> = (

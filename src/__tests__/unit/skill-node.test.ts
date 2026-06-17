@@ -35,12 +35,12 @@ const cocktailNode = {
 } as unknown as Node<SkillData>;
 
 describe("skill node executor", () => {
-    it("calls /api/engineer-prompt with intent + skill + glass + style and returns prompt + references", async () => {
+    it("calls /api/engineer-prompt with intent + skill + glass and returns prompt + references", async () => {
         const fetch = mockFetch({
             prompt: "ENGINEERED PROMPT",
             references: [{ url: "gs://glass.jpg", type: "image/jpeg" }],
         });
-        const ctx: ExecutionContext = { fetch, activeStyleContent: "STYLE" };
+        const ctx: ExecutionContext = { fetch };
 
         const out = await executeSkillNode(
             cocktailNode,
@@ -53,7 +53,6 @@ describe("skill node executor", () => {
         expect(body.intent).toBe("Margarita on an orange background");
         expect(body.skill).toBe("cocktail");
         expect(body.glasswareKey).toBe("coupette");
-        expect(body.styleInstruction).toBe("STYLE");
         // input reference images are forwarded to the engineer
         expect(body.references).toEqual([
             { url: "gs://ambiance.png", type: "image/png" },

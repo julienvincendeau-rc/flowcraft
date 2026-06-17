@@ -26,6 +26,7 @@ import { useSignedUrl } from "@/hooks/use-signed-url";
 import { useSyncedState } from "@/hooks/use-synced-state";
 import { NodeResizeHandle } from "@/components/nodes/node-resize-handle";
 import { NodeActionBar } from "@/components/nodes/node-action-bar";
+import { StylePicker } from "@/components/flow/style-picker";
 import { cn } from "@/lib/utils";
 
 export const VideoNode = memo(
@@ -322,6 +323,13 @@ export const VideoNode = memo(
                                 }
                             />
                         </div>
+                        <StylePicker
+                            compact
+                            value={data.styleId}
+                            onChange={(styleId) =>
+                                updateNodeData(id, { styleId })
+                            }
+                        />
                     </div>
                     <MentionEditor
                         value={localPrompt}

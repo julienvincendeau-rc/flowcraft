@@ -39,7 +39,6 @@ function FlowCanvasContent() {
                             sharedWith: flow.sharedWith,
                             isTemplate: flow.isTemplate,
                             ownerId: flow.userId,
-                            activeStyleId: flow.activeStyleId,
                         },
                         flow.updatedAt,
                     );

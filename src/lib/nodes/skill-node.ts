@@ -39,8 +39,6 @@ export async function executeSkillNode(
             skill: node.data.skill,
             glasswareKey: node.data.glasswareKey,
             references: inputs.images ?? [],
-            // Inherit the flow's active style so the engineered prompt is style-aware.
-            styleInstruction: context?.activeStyleContent,
         },
         context,
     );
