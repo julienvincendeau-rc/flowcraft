@@ -9,7 +9,7 @@
 - **Visual Workflow Builder:** Drag-and-drop interface using `@xyflow/react`.
 - **AI Integration:** Deep integration with Google's Gemini models (Gemini 2.0 Flash, Gemini 2.5 Flash, Imagen 4.0, Veo 3.1) via Vertex AI.
 - **Execution Engine:** Supports parallel processing and dependency resolution for workflows.
-- **Styles & Skills:** Apply a brand style across a flow's image/video nodes (injected into the prompt at run time); a **Skill node** brings agent-grade prompt-engineering — e.g. cocktail packshots with the correct glass reference photo — into the deterministic flow graph.
+- **Styles & Skills:** Apply a brand style per image/video node (injected into that node's prompt at run time); a **Skill node** brings agent-grade prompt-engineering — e.g. cocktail packshots with the correct glass reference photo — into the deterministic flow graph.
 - **Cloud Native:** Built to run on Google Cloud Platform (Cloud Run, Firestore, Cloud Storage).
 
 ## Architecture & Technology Stack

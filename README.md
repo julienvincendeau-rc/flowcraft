@@ -32,7 +32,7 @@ A visual workflow builder for AI-powered content generation using Google's Gemin
 - **Dynamic Config Panel**: Tweak specific parameters like the Generation Model, System Instructions, Video duration, or Media Resolution instantly on the sidebar.
 - **Built-in Authentication**: Login securely using Google OAuth via `next-auth@beta`.
 - **Media Viewer**: Review generated assets natively from within the graph.
-- **Reusable Styles**: Apply a saved style or a built-in template (e.g. a studio packshot look) at the flow level — it is woven into the prompt of every image and video node at run time.
+- **Reusable Styles**: Apply a saved style or a built-in template (e.g. a studio packshot look) per image/video node — it is woven into that node's prompt at run time.
 - **Skill-driven Quality**: Domain skills (markdown prompt-engineering knowledge + reference assets) lift generation quality; the _cocktail_ skill injects the exact glassware reference photo for brand-accurate packshots.
 
 ## 🛠️ Technology Stack
