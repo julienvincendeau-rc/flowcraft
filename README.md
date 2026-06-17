@@ -23,6 +23,7 @@ A visual workflow builder for AI-powered content generation using Google's Gemin
 - **✨ Upscale Node**: Upscale generated images up to 4x using Imagen 4.0.
 - **📐 Resize Node**: Intelligently resize or crop images to new aspect ratios.
 - **🧩 Custom Workflow Node**: Embed previously saved flows as modular custom nodes.
+- **🪄 Skill Node**: Brings agent-grade prompt engineering into a flow. Pick a skill (e.g. _cocktail_) and a glass; from a loose intent it produces an expert, on-brand prompt **and** the matching reference photo, both wired into your Image node — the Canvas's quality with the flow's precision.
 - **🚪 Input / Output Nodes**: Define the data boundaries for Custom Workflows.
 
 ### Advanced Features
@@ -31,6 +32,8 @@ A visual workflow builder for AI-powered content generation using Google's Gemin
 - **Dynamic Config Panel**: Tweak specific parameters like the Generation Model, System Instructions, Video duration, or Media Resolution instantly on the sidebar.
 - **Built-in Authentication**: Login securely using Google OAuth via `next-auth@beta`.
 - **Media Viewer**: Review generated assets natively from within the graph.
+- **Reusable Styles**: Apply a saved style or a built-in template (e.g. a studio packshot look) at the flow level — it is woven into the prompt of every image and video node at run time.
+- **Skill-driven Quality**: Domain skills (markdown prompt-engineering knowledge + reference assets) lift generation quality; the _cocktail_ skill injects the exact glassware reference photo for brand-accurate packshots.
 
 ## 🛠️ Technology Stack
 
@@ -92,6 +95,7 @@ PROJECT_ID="your-google-cloud-project-id"
 LOCATION="your-preferred-location"
 FIRESTORE_DATABASE_ID="your-firestore-db"
 GCS_STORAGE_URI="gs://your-bucket/"
+GLASSWARE_REF_PREFIX="gs://your-bucket/glasses"   # optional: shared glassware reference photos for the cocktail skill
 NEXT_AUTH_URL="http://localhost:3000"
 AUTH_SECRET="your-super-secret-random-string-generated-with-openssl"
 AUTH_GOOGLE_ID="oauth-id"

@@ -29,7 +29,7 @@ Flowcraft is a **Next.js 15 / React 19** app with two distinct product surfaces 
 
 ### 1. Flow Editor (`/flow/[id]`)
 
-A node-based pipeline builder powered by **@xyflow/react**. Users wire together nodes (LLM, image, video, text, file, upscale, resize, list, router, custom-workflow, workflow-input/output) into DAGs that execute sequentially or in batch.
+A node-based pipeline builder powered by **@xyflow/react**. Users wire together nodes (LLM, image, video, text, file, upscale, resize, list, router, skill, custom-workflow, workflow-input/output) into DAGs that execute sequentially or in batch.
 
 Key layers:
 
@@ -38,6 +38,8 @@ Key layers:
 - **`src/lib/workflow-engine.ts`** — Orchestrates execution: detects batch mode, fans out requests at `BATCH_CONCURRENCY`, and calls each node's executor via the registry.
 - **`src/lib/store/use-flow-store.ts`** — Zustand store (sliced into `graph-slice` + `ui-slice`). Persisted to `localStorage` with transient fields stripped (`executing`, `batchProgress`, etc.).
 - **`src/lib/nodes/shared/`** — Shared helpers: `mention-resolver.ts` resolves `@node` references in prompts; `execute-api-call.ts` wraps API routes; `node-helpers.ts` has `gatherInputs` utilities.
+- **Flow-level style** — a flow carries an optional `activeStyleId` (`graph-slice`, persisted to localStorage + Firestore). At run time `useFlowExecution` resolves it to style content and threads it through `ExecutionContext`; image/video nodes send it as `styleInstruction`, **prepended to the prompt** (Gemini image models steer style via the prompt, not `systemInstruction`).
+- **Skill node** (`src/lib/nodes/skill-node.ts`) — brings the Canvas's prompt-engineering quality into flows. Takes a loose intent (+ optional reference images), calls `POST /api/engineer-prompt` (`src/lib/skills/engineer.ts` runs the skill's primitive doc and resolves references such as the glassware photo), and emits **two typed outputs**: an engineered `prompt` (text) and reference `images`. The two outputs are resolved per source-handle via a `getSourceData` branch in `workflow-engine.ts` (same pattern as `custom-workflow`). Flow skills are declared in `src/lib/skills/flow-skills.ts` (v1: `cocktail`).
 
 Adding a new node type: create `src/lib/nodes/<type>.ts` exporting a `NodeDefinition`, add it to `src/lib/nodes/index.ts`, add the type to `NodeType` in `src/lib/types.ts`, register a Zod schema in `schemas.ts`, and add a React component in `src/components/nodes/`.
 
@@ -47,9 +49,7 @@ A freeform media workspace where an AI agent (Director/Agent A) orchestrates ima
 
 Key layers:
 
-- **`src/lib/canvas/adk/runner.ts`** — `CanvasAgentRunner` wraps the Google ADK. Two variants:
-    - **Agent A** (`variant: "a"`): streaming LLM for simple image/video plans. Uses SSE streaming.
-    - **Agent B / Director** (`variant: "b"`): multi-turn agentic loop with `ThinkingLevel.LOW`. Uses `StreamingMode.NONE` because SSE closes after the first turn. Loads pattern skills from `src/lib/canvas/adk/skills/patterns/`.
+- **`src/lib/canvas/adk/runner.ts`** — `CanvasAgentRunner.stream()` builds a single **Director** `LlmAgent` (`canvas-agent.ts`, `ThinkingLevel.LOW`, run with `StreamingMode.NONE`) that plans a production DAG and loads pattern skills from `src/lib/canvas/adk/skills/patterns/`. (There is no "Agent A/B variant": the simple `plan_image/video_generation` tools vs the `plan_production` DAG are dispatched per function-call in `event-extractor.ts`, not by separate agents.)
 - **`src/lib/canvas/adk/tools.ts`** — ADK tool definitions: `planImageGenerationTool`, `planVideoGenerationTool`, `planProductionTool`, `suggestActionsTool`.
 - **`src/lib/canvas/adk/topology.ts`** — Kahn's algorithm (`topoSort`) for DAG-aware parallel execution of production plans. Only `depends_on` edges create ordering constraints.
 - **`src/lib/canvas/adk/prompt-engineer.ts`** — `PromptEngineer`: single-turn agent that enriches `PlanNode.promptIntent` → `PlanNode.prompt` using primitive skill docs from `src/lib/canvas/adk/skills/primitives/`.
@@ -69,6 +69,8 @@ Canvas API routes:
 - **Persistence**: Firestore via `src/lib/firestore.ts`. Services in `src/lib/services/` wrap Firestore collections (`flow.service`, `canvas.service`, `library.service`, etc.).
 - **Storage**: GCS via `src/lib/services/storage.service.ts`. Signed URLs cached in `src/lib/cache/signed-url-cache.ts` (pre-warmed after generation).
 - **AI**: `@google/genai` for Gemini API calls; `@google/adk` for the canvas agent framework. Both use Vertex AI (configured in `src/lib/config.ts`).
+- **Styles & skills**: built-in style templates in `src/lib/style-templates.ts`; glassware reference catalog in `src/lib/glassware.ts` (pure, **client-safe**), with `glasswareRef()` resolving `<GLASSWARE_REF_PREFIX>/<file>` in the **server-only** `src/lib/glassware-ref.ts`.
+- **Client/server boundary** ⚠️: `src/lib/config.ts` validates server env vars and **throws at module-eval** — never let it appear in a `"use client"` component's import graph (it crashes the page in the browser with `Invalid environment variables`). Keep client-imported lib modules (catalogs, etc.) free of `config`/server deps. Note: `import "server-only"` is **not resolvable under the vitest/vite setup** — don't add it to test-reachable modules.
 - **UI**: shadcn/ui components in `src/components/ui/` (Radix primitives + Tailwind CSS v4). Flow node components in `src/components/nodes/`, config panels in `src/components/panels/`.
 
 ### Path alias

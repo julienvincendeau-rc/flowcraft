@@ -2,13 +2,14 @@
 
 ## Project Overview
 
-**FlowCraft** is a visual workflow builder designed for AI-powered content generation. It leverages Google's Gemini AI models to allow users to create complex workflows through a drag-and-drop interface. Users can connect various nodes (Agent, Text, Image, Video, File) to process and generate content in real-time.
+**FlowCraft** is a visual workflow builder designed for AI-powered content generation. It leverages Google's Gemini AI models to allow users to create complex workflows through a drag-and-drop interface. Users can connect various nodes (Agent, Text, Image, Video, File, Skill) to process and generate content in real-time.
 
 **Key Features:**
 
 - **Visual Workflow Builder:** Drag-and-drop interface using `@xyflow/react`.
 - **AI Integration:** Deep integration with Google's Gemini models (Gemini 2.0 Flash, Gemini 2.5 Flash, Imagen 4.0, Veo 3.1) via Vertex AI.
 - **Execution Engine:** Supports parallel processing and dependency resolution for workflows.
+- **Styles & Skills:** Apply a brand style across a flow's image/video nodes (injected into the prompt at run time); a **Skill node** brings agent-grade prompt-engineering — e.g. cocktail packshots with the correct glass reference photo — into the deterministic flow graph.
 - **Cloud Native:** Built to run on Google Cloud Platform (Cloud Run, Firestore, Cloud Storage).
 
 ## Architecture & Technology Stack
@@ -19,7 +20,7 @@
 - **Language:** TypeScript
 - **UI Library:** React 19.1.0, Tailwind CSS 4.1.9, Radix UI
 - **Diagramming:** `@xyflow/react` 12.8.6
-- **State Management:** React Context (`flow-provider.tsx`)
+- **State Management:** Zustand (`src/lib/store/use-flow-store.ts`, sliced into graph + ui)
 
 ### Backend (Next.js API Routes)
 
@@ -94,9 +95,10 @@ npm run lint
 
 - **Styling:** Tailwind CSS is used for styling. UI components often use `shadcn/ui` patterns (Radix UI primitives + Tailwind).
 - **Type Safety:** Strict TypeScript usage is encouraged.
-- **State Management:** Local state and Context API are used. The workflow state is managed within `FlowProvider`.
+- **State Management:** Zustand holds the workflow state (`use-flow-store.ts`, sliced into `graph-slice` + `ui-slice`), persisted to localStorage and Firestore. The Canvas surface uses `use-canvas-store.ts`.
 - **AI Interaction:** All AI interactions should go through the backend API routes (`app/api/`) to keep secrets secure and manage rate limiting/processing.
 
 ## Important
 
 - Always use `npm run preflight` before finishing a task and fix all errors.
+- ⚠️ `src/lib/config.ts` validates server env vars and **throws in the browser** — never import it, directly or transitively, from a `"use client"` component (it crashes the page at load). Keep client-imported modules free of `config`/server dependencies.
